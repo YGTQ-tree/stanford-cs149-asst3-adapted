@@ -1,51 +1,41 @@
-
 EXECUTABLE := render
 
 CU_FILES   := cudaRenderer.cu benchmark.cu
 
 CU_DEPS    :=
 
-CC_FILES   := main.cpp display.cpp refRenderer.cpp \
+CC_FILES   := main.cpp refRenderer.cpp \
               noise.cpp ppm.cpp sceneLoader.cpp
 
 LOGS	   := logs
 
-###########################################################
-
 ARCH := $(shell uname -m)
-
-ifeq ($(ARCH), aarch64)
-    CXX = g++
-else
-    CXX = g++ -m64
-endif
 
 OBJDIR=objs
 CXXFLAGS=-O3 -Wall -g
-HOSTNAME=$(shell hostname)
 
-LIBS       :=
-FRAMEWORKS :=
-
-NVCCFLAGS=-O3 -m64
-LIBS += GL glut cudart
-
-ifneq ($(wildcard /opt/cuda-8.0/.*),)
-# Latedays
-LDFLAGS=-L/opt/cuda-8.0/lib64/ -lcudart
+# Interactive window (-i) only needs freeglut at build time. On a headless
+# machine (e.g. ssh legion WSL2 without freeglut headers) we compile a stub
+# instead so that file output (-f) and --check still work.
+# Force a choice with `make USE_GL=0` or `make USE_GL=1`.
+USE_GL ?= $(shell $(CXX) -E -x c++ -include GL/glut.h - </dev/null >/dev/null 2>&1 && echo 1 || echo 0)
+ifeq ($(USE_GL),1)
+GL_SOURCE := display.cpp
+GL_FLAGS  := -DUSE_GLUT
+GL_LIBS   := -lGL -lglut
 else
-# GHC
-LDFLAGS=-L/usr/local/cuda/lib64/ -lcudart
+GL_SOURCE := display_stub.cpp
+GL_FLAGS  :=
+GL_LIBS   :=
 endif
 
-LDLIBS  := $(addprefix -l, $(LIBS))
-LDFRAMEWORKS := $(addprefix -framework , $(FRAMEWORKS))
+include ../common/cuda.mk
+CXXFLAGS += $(GL_FLAGS)
 
-NVCC=nvcc
+LIBS := $(GL_LIBS) -lcudart
 
 OBJS=$(OBJDIR)/main.o $(OBJDIR)/display.o $(OBJDIR)/benchmark.o $(OBJDIR)/refRenderer.o \
      $(OBJDIR)/cudaRenderer.o $(OBJDIR)/noise.o $(OBJDIR)/ppm.o $(OBJDIR)/sceneLoader.o
-
 
 .PHONY: dirs clean
 
@@ -58,10 +48,13 @@ clean:
 		rm -rf $(OBJDIR) *~ $(EXECUTABLE) $(LOGS)
 
 check:	default
-		./checker.pl
+		./checker.py
 
 $(EXECUTABLE): dirs $(OBJS)
-		$(CXX) $(CXXFLAGS) -o $@ $(OBJS) $(LDFLAGS) $(LDLIBS) $(LDFRAMEWORKS)
+		$(CXX) $(CXXFLAGS) -o $@ $(OBJS) $(CUDA_LDFLAGS) $(LIBS)
+
+$(OBJDIR)/display.o: $(GL_SOURCE) display.cpp display_stub.cpp
+		$(CXX) $(GL_SOURCE) $(CXXFLAGS) -c -o $@
 
 $(OBJDIR)/%.o: %.cpp
 		$(CXX) $< $(CXXFLAGS) -c -o $@

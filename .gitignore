@@ -1,0 +1,17 @@
+# build products
+objs/
+*.o
+saxpy/cudaSaxpy
+scan/cudaScan
+render/render
+tutorial/hello
+tutorial/vecadd
+tutorial/race
+
+# runtime outputs
+logs/
+*.ppm
+*.log
+*.tar.gz
+__pycache__/
+*~

@@ -5,7 +5,9 @@
 
 #include "refRenderer.h"
 #include "cudaRenderer.h"
+#ifdef USE_GLUT
 #include "platformgl.h"
+#endif
 
 #define DEFAULT_IMAGE_SIZE 1024
 
@@ -185,7 +187,9 @@ int main(int argc, char** argv)
         if (!interactiveMode)
             startBenchmark(renderer, benchmarkFrameStart, benchmarkFrameEnd - benchmarkFrameStart, frameFilename);
         else {
+#ifdef USE_GLUT
             glutInit(&argc, argv);
+#endif
             startRendererWithDisplay(renderer);
         }
     }

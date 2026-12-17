@@ -1,34 +1,21 @@
 EXECUTABLE := cudaScan
 
 CU_FILES   := scan.cu
-
-CU_DEPS    :=
-
 CC_FILES   := main.cpp
 
-all: $(EXECUTABLE) $(REFERENCE)
+all: $(EXECUTABLE)
 
 LOGS	   := logs
 
-###########################################################
-
 ARCH := $(shell uname -m)
-
-ifeq ($(ARCH), aarch64)
-    CXX = g++
-else
-    CXX = g++ -m64
-endif
 
 OBJDIR=objs
 CXXFLAGS=-O3 -Wall
-LDFLAGS=-L/usr/local/cuda/lib64/ -lcudart
-NVCC=nvcc
-NVCCFLAGS=-O3 -m64
+include ../common/cuda.mk
 
+LIBS := -lcudart
 
-OBJS=$(OBJDIR)/main.o  $(OBJDIR)/scan.o
-
+OBJS=$(OBJDIR)/main.o $(OBJDIR)/scan.o
 
 .PHONY: dirs clean
 
@@ -47,7 +34,7 @@ check_find_repeats: default
 				./checker.py find_repeats
 
 $(EXECUTABLE): dirs $(OBJS)
-		$(CXX) $(CXXFLAGS) -o $@ $(OBJS) $(LDFLAGS)
+		$(CXX) $(CXXFLAGS) -o $@ $(OBJS) $(CUDA_LDFLAGS) $(LIBS)
 
 $(OBJDIR)/%.o: %.cpp
 		$(CXX) $< $(CXXFLAGS) -c -o $@

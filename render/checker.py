@@ -36,6 +36,39 @@ score_scene_names_list = [
 ]
 score_scene_names = set(score_scene_names_list)
 
+#### OPTIONAL COMMAND-LINE FILTER ####
+#   python3 checker.py                     # all 8 scored scenes, 3 runs (grading default)
+#   python3 checker.py rgb rand10k         # only these scenes
+#   python3 checker.py --runs 1 rgb        # 1 timing run per scene (fast feedback)
+import sys
+
+n_runs = 3
+requested = []
+_args = sys.argv[1:]
+_i = 0
+while _i < len(_args):
+    _a = _args[_i]
+    if _a in ("-h", "--help"):
+        print(__doc__ or "Usage: python3 checker.py [--runs N] [scene ...]")
+        print("Scenes:", ", ".join(scene_names))
+        sys.exit(0)
+    if _a in ("--runs", "-r"):
+        n_runs = int(_args[_i + 1])
+        _i += 2
+        continue
+    requested.append(_a)
+    _i += 1
+if requested:
+    unknown = [s for s in requested if s not in scene_names]
+    if unknown:
+        print("Unknown scene(s): %s" % ", ".join(unknown))
+        print("Valid scenes:", ", ".join(scene_names))
+        sys.exit(2)
+    scene_names = [s for s in scene_names if s in requested]
+    score_scene_names_list = [s for s in score_scene_names_list if s in requested]
+    score_scene_names = set(score_scene_names_list)
+#### END OF OPTIONAL COMMAND-LINE FILTER ####
+
 #### LOGS MANAGEMENT ####
 # Set up a new logs dir (remove old logs dir, create new logs dir)
 if os.path.isdir("logs"):
@@ -203,7 +236,7 @@ def score_calculate(correct, stu_times, ref_times):
     return scores
 
 
-correct, stu_times, ref_times = run_scenes(3)
+correct, stu_times, ref_times = run_scenes(n_runs)
 
 GRADING_TOKEN = os.environ.get("GRADING_TOKEN")
 if not GRADING_TOKEN:

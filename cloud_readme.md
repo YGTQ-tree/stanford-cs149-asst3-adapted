@@ -1,5 +1,7 @@
 # AWS Setup Instructions #
 
+> **存档说明**：这份文件是 Stanford CS149 原作业使用 AWS 云主机（T4/T4G 实例）的原始说明，此处只作存档保留。本改编版**不再需要 AWS**：请使用本地机器或 `ssh legion`（RTX 5060），按根目录 [README.md](README.md) 的「环境搭建（mamba 管理 CUDA）」和「在远程主机 legion 上工作」两节操作。下面的 `handout/*.png` 等图片同样只是原 AWS 教程的截图存档。
+
 For performance testing, you will need to run this assignment on a VM instance on Amazon Web Services (AWS). We'll be providing (or have already sent) you student coupons that you can use for billing purposes. Here are the steps for how to get setup for running on AWS.
 
 > [!NOTE]
